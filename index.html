@@ -8,7 +8,83 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 <style>
+/* TOGGLE CARD */
+.toggle-card{
+    position:fixed;
+    top:20px;
+    right:20px;
+    padding:10px 15px;
+    border-radius:20px;
+    backdrop-filter:blur(10px);
+    transition:0.3s ease;
+}
 
+/* LIGHT MODE CARD */
+body.light .toggle-card{
+    background:rgba(0,0,0,0.25);
+}
+
+/* DARK MODE CARD */
+body.dark .toggle-card{
+    background:rgba(255,255,255,0.15);
+}
+
+/* SWITCH STYLE */
+.theme-switch{
+    position:relative;
+    display:inline-block;
+    width:50px;
+    height:25px;
+}
+
+.theme-switch input{
+    display:none;
+}
+
+.slider{
+    position:absolute;
+    cursor:pointer;
+    top:0;
+    left:0;
+    right:0;
+    bottom:0;
+    background:#ccc;
+    border-radius:34px;
+    transition:0.4s;
+}
+
+.slider:before{
+    position:absolute;
+    content:"";
+    height:19px;
+    width:19px;
+    left:3px;
+    bottom:3px;
+    background:white;
+    border-radius:50%;
+    transition:0.4s;
+}
+
+/* When checked */
+input:checked + .slider{
+    background:#666;
+}
+
+input:checked + .slider:before{
+    transform:translateX(24px);
+}
+
+/* 🔥 GLOW EFFECT */
+
+/* DARK MODE → WHITE GLOW */
+body.dark .slider{
+    box-shadow:0 0 15px rgba(255,255,255,0.8);
+}
+
+/* LIGHT MODE → DARK GLOW */
+body.light .slider{
+    box-shadow:0 0 15px rgba(0,0,0,0.8);
+}
 /* ---------------- GLOBAL ---------------- */
 *{
     margin:0;
@@ -246,8 +322,11 @@ button:hover{ transform:translateY(-2px); }
 
 <body class="dark">
 
-<div class="theme-toggle" onclick="toggleTheme()">
-    <div class="theme-circle" id="themeIcon">🌙</div>
+<div class="toggle-card">
+    <label class="theme-switch">
+        <input type="checkbox" id="themeToggle" onclick="toggleTheme()">
+        <span class="slider"></span>
+    </label>
 </div>
 
 <div class="glass auth-card" id="authSection">
