@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Library Management System</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+
+/* ---------------- GLOBAL ---------------- */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif;
+}
+
+body{
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background-size:cover;
+    background-position:center;
+    transition:.4s ease;
+}
+
+/* Dark theme */
+.dark{
+    background:url("bg1.png") no-repeat center center/cover;
+    color:white;
+}
+
+/* Light theme */
+.light{
+    background:url("bg2.png") no-repeat center center/cover;
+    color:#111;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    inset:0;
+    backdrop-filter:blur(25px);
+    z-index:-1;
+}
+
+.dark::before{ background:rgba(0,0,0,0.45); }
+.light::before{ background:rgba(255,255,255,0.45); }
+
+/* ---------------- GLASS ---------------- */
+.glass{
+    width:90%;
+    max-width:900px;
+    padding:35px;
+    border-radius:24px;
+    backdrop-filter:blur(30px);
+}
+
+.dark .glass{
+    background:rgba(0,0,0,0.45);
+    border:1px solid rgba(255,255,255,0.12);
+}
+
+.light .glass{
+    background:rgba(255,255,255,0.75);
+    border:1px solid rgba(0,0,0,0.08);
+}
+
+/* ---------------- AUTH ---------------- */
+.auth-card{
+    max-width:420px;
+    text-align:center;
+}
+
+.auth-card button{
+    width:80%;
+    margin:10px auto;
+    display:block;
+}
+
+/* ---------------- INPUT ---------------- */
+input{
+    width:100%;
+    padding:10px;
+    border:none;
+    border-bottom:1px solid rgba(255,255,255,0.4);
+    background:transparent;
+    outline:none;
+    margin-bottom:20px;
+    color:inherit;
+}
+
+.light input{ border-bottom:1px solid rgba(0,0,0,0.3); }
+
+/* ---------------- BUTTON ---------------- */
+button{
+    padding:10px 18px;
+    border-radius:20px;
+    border:none;
+    cursor:pointer;
+    background:rgba(255,255,255,0.15);
+    color:inherit;
+    transition:.3s ease;
+}
+
+.light button{
+    background:white;
+    box-shadow:0 6px 18px rgba(0,0,0,0.1);
+}
+
+button:hover{ transform:translateY(-2px); }
+
+/* ---------------- TITLE (CENTER FIX) ---------------- */
+#appSection h1{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+/* ---------------- SEARCH SPACING FIX ---------------- */
+.search-box{
+    margin:15px 0 25px;
+}
+
+/* ---------------- TABLE (MOBILE FIX) ---------------- */
+#libraryTable{
+    width:100%;
+    border-collapse:separate;
+    border-spacing:0 8px;
+    font-size:13px;
+}
+
+#libraryTable th,
+#libraryTable td{
+    padding:10px 6px;
+    text-align:center;
+    white-space:nowrap;
+}
+
+#libraryTable tbody tr{
+    background:rgba(255,255,255,0.06);
+    border-radius:20px;
+}
+
+.light #libraryTable tbody tr{
+    background:rgba(0,0,0,0.05);
+}
+
+#libraryTable tbody tr td:first-child{
+    border-top-left-radius:20px;
+    border-bottom-left-radius:20px;
+}
+
+#libraryTable tbody tr td:last-child{
+    border-top-right-radius:20px;
+    border-bottom-right-radius:20px;
+}
+
+/* ---------------- UPLOAD BUTTON (NORMAL THEME) ---------------- */
+.file-upload{
+    position:relative;
+    display:inline-block;
+}
+
+.file-upload input{
+    position:absolute;
+    inset:0;
+    opacity:0;
+    cursor:pointer;
+}
+
+.file-upload span,
+.view-btn{
+    padding:6px 16px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.15);
+    color:inherit;
+    font-size:12px;
+    border:none;
+    cursor:pointer;
+}
+
+/* ---------------- DELETE ---------------- */
+.delete-btn{
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    background:rgba(255,255,255,0.15);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+}
+
+/* ---------------- MODAL ---------------- */
+.image-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.8);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.image-modal img{
+    max-width:90%;
+    max-height:85%;
+    border-radius:20px;
+}
+
+/* ---------------- THEME TOGGLE ---------------- */
+.theme-toggle{
+    position:fixed;
+    top:25px;
+    right:25px;
+    width:70px;
+    height:36px;
+    border-radius:50px;
+    display:flex;
+    align-items:center;
+    padding:5px;
+    cursor:pointer;
+}
+
+.theme-circle{
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    background:white;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    transition:.4s ease;
+}
+
+.light .theme-circle{ transform:translateX(34px); }
+
+@media(max-width:430px){
+    .glass{ padding:22px; }
+    #libraryTable{ font-size:12px; }
+}
+
+</style>
+</head>
+
+<body class="dark">
+
+<div class="theme-toggle" onclick="toggleTheme()">
+    <div class="theme-circle" id="themeIcon">🌙</div>
+</div>
+
+<div class="glass auth-card" id="authSection">
+    <h2>Welcome</h2>
+    <button onclick="showLogin()">Login</button>
+    <button onclick="showRegister()">Create Account</button>
+</div>
+
+<div class="glass" id="appSection" style="display:none;">
+    <h1>Library Management System</h1>
+
+    <button onclick="toggleSearch()">Search</button>
+    <div class="search-box" id="searchBox">
+        <input type="text" placeholder="Search Title or Author" onkeyup="searchBook(this.value)">
+    </div>
+
+    <table id="libraryTable">
+        <thead>
+        <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Status</th>
+            <th>Image</th>
+            <th>Delete</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <table>
+        <tr>
+            <td>New</td>
+            <td><input id="newTitle" placeholder="Title"></td>
+            <td><input id="newAuthor" placeholder="Author"></td>
+            <td><button onclick="addBook()">Add</button></td>
+            <td></td>
+            <td></td>
+        </tr>
+    </table>
+
+    <button class="logout-btn" onclick="logout()">Logout</button>
+</div>
+
+<script>
+let currentUser=null;
+let books=[];
+
+function toggleTheme(){
+    document.body.classList.toggle("light");
+    document.body.classList.toggle("dark");
+    themeIcon.textContent=document.body.classList.contains("dark")?"🌙":"☀️";
+}
+
+function showLogin(){
+    authSection.innerHTML=`
+    <h2>Login</h2>
+    <input id="luser" placeholder="Username">
+    <input id="lpass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>`;
+}
+
+function showRegister(){
+    authSection.innerHTML=`
+    <h2>Create Account</h2>
+    <input id="rname" placeholder="Name">
+    <input id="ruser" placeholder="Username">
+    <input id="remail" placeholder="Email">
+    <input id="rpass" type="password" placeholder="Password">
+    <button onclick="register()">Create</button>`;
+}
+
+function register(){
+    let user={name:rname.value,username:ruser.value,email:remail.value,password:rpass.value};
+    localStorage.setItem("user_"+user.username,JSON.stringify(user));
+    alert("Account Created");
+    showLogin();
+}
+
+function login(){
+    let user=JSON.parse(localStorage.getItem("user_"+luser.value));
+    if(user && user.password===lpass.value){
+        currentUser=user.username;
+        books=JSON.parse(localStorage.getItem("books_"+currentUser))||[];
+        authSection.style.display="none";
+        appSection.style.display="block";
+        render();
+    } else alert("Invalid credentials");
+}
+
+function logout(){ location.reload(); }
+function save(){ localStorage.setItem("books_"+currentUser,JSON.stringify(books)); }
+
+function addBook(){
+    if(!newTitle.value||!newAuthor.value)return;
+    books.push({id:books.length+1,title:newTitle.value,author:newAuthor.value,status:"Available",image:null});
+    save();render();
+    newTitle.value="";newAuthor.value="";
+}
+
+function render(){
+    let tbody=document.querySelector("#libraryTable tbody");
+    tbody.innerHTML="";
+    books.forEach((b,i)=>{
+        tbody.innerHTML+=`
+        <tr>
+            <td>${b.id}</td>
+            <td>${b.title}</td>
+            <td>${b.author}</td>
+            <td><button onclick="toggleStatus(${i})">${b.status}</button></td>
+            <td>
+                ${b.image?
+                `<button class="view-btn" onclick="viewImage(${i})">View</button>`:
+                `<label class="file-upload">
+                    <input type="file" accept="image/*" onchange="uploadImage(event,${i})">
+                    <span>Upload</span>
+                </label>`}
+            </td>
+            <td>
+                <button class="delete-btn" onclick="deleteBook(${i})">
+                    <i class="fa-solid fa-trash"></i>
+                </button>
+            </td>
+        </tr>`;
+    });
+}
+
+function toggleStatus(i){
+    books[i].status=books[i].status==="Available"?"Issued":"Available";
+    save();render();
+}
+
+function deleteBook(i){
+    books.splice(i,1);
+    save();render();
+}
+
+function searchBook(val){
+    val=val.toLowerCase();
+    document.querySelectorAll("#libraryTable tbody tr").forEach(row=>{
+        row.style.display=row.innerText.toLowerCase().includes(val)?"":"none";
+    });
+}
+
+function toggleSearch(){
+    searchBox.classList.toggle("active");
+}
+
+function uploadImage(e,i){
+    let reader=new FileReader();
+    reader.onload=()=>{books[i].image=reader.result;save();render();}
+    reader.readAsDataURL(e.target.files[0]);
+}
+
+function viewImage(i){
+    let modal=document.createElement("div");
+    modal.className="image-modal";
+    modal.innerHTML=`<img src="${books[i].image}">`;
+    modal.onclick=()=>modal.remove();
+    document.body.appendChild(modal);
+}
+</script>
+
+</body>
+</html>
